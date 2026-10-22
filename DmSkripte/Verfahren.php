@@ -90,22 +90,6 @@ function ruesteAusDat($text) {
 }
 
 
-  function replaceInternalLinks2( &$s ) {
-    wfProfileIn( __METHOD__ );
-
-    wfProfileIn( __METHOD__ . '-setup' );
-    static $tc = false, $e1, $e1_img;
-    # the % is needed to support urlencoded titles as well
-    if ( !$tc ) {
-      $tc = Title::legalChars() . '#%';
-      # Match a link having the form [[namespace:link|alternate]]trail
-      $e1 = "/^([{$tc}]+)(?:\\|(.+?))?]](.*)\$/sD";
-      # Match cases where there is no "]]", which might still be images
-      $e1_img = "/^([{$tc}]+)\\|(.*)\$/sD";
-    }  }
-
-
-
 
 
 

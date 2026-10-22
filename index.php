@@ -61,8 +61,10 @@ function Print_rr($nr, $zeichen, $wasName, $was)  {
 
 
 
-foreach (preg_split(",&,", $Sendgroeszen[1]) as $Paar)  {
-	list($schluessel, $wert) = preg_split(",=,", $Paar);
+foreach (preg_split(",&,", $Sendgroeszen[1] ?? '') as $Paar)  {
+	$teile = preg_split(",=,", $Paar, 2);
+	if (count($teile) < 2) continue;
+	[$schluessel, $wert] = $teile;
 	$wert = preg_replace(',%2C,', ',', $wert);
 	$$schluessel = preg_replace(',\,,', '.', preg_replace(',\.,', '', $wert));
 	//  echo $schluessel .": <b> ".  $$schluessel ."</b><br>";
@@ -114,6 +116,7 @@ if (preg_match(",\?,",  $wasalles, $Funde) )  {
 
 
 //     S p r a c h e  herausfinden:
+$Sprache ??= '';
 if ($Sprache) {     }                            //   ==>  $Sprache
 elseif (preg_match(",^(\w\w)\b\/(.*),",  $wasalles, $Funde) )  {       //  2 führende Buchstaben, dann Schrägstrich
   //  Echon("preg_match \\w\\w\/";
@@ -125,9 +128,9 @@ else
   $Sprache = "de";
 $Spracheteil = "<input type='hidden' name='Sprache' value='$Sprache'> ";
 /**/   Echon(0.3, "Sprache");
-$Suchkette = $_REQUEST["Suchkette"];
+$Suchkette = $_REQUEST["Suchkette"] ?? '';
 /**/   Echon(0.31, "Suchkette");
-$Suchenteil1 .=        ##    das Ding mit der  L u p e :
+$Suchenteil1  =        ##    das Ding mit der  L u p e :
   "  <input type='hidden' value='SEARCH' name='action'>\n" .
   "  <input type='hidden' value='999'    name='limit' >\n" .
 	"  <input type='text' name='Suchkette' class='text' size='14' maxlength='30' value='$Suchkette' style='background:#f0f8ff;'>&nbsp;\n".
@@ -135,6 +138,8 @@ $Suchenteil1 .=        ##    das Ding mit der  L u p e :
 
  
 //    S u c h e :
+$action    ??= '';
+$suchkette ??= '';
        Echon(0.41,  "wasalles");
 //     Echon(0.42,  "suchkette");
        Echon(0.5,  "action");
