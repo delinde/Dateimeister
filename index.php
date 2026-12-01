@@ -1,3 +1,4 @@
+<?php ob_start(); ?>
 <html>
 <head>
 <title> Grimms Märchen </title>
@@ -315,6 +316,51 @@ if (strpos($was_Datei, "Datei nicht gefunden:") !== false) {
         }
         $auswahl  .= "</ul>\n";
         $was_Datei = $auswahl;
+    }
+}
+
+## Passwortschutz prüfen
+$_nodeNr = $was_DName_Nr >= 0 ? $was_DName_Nr : ($VerweiseKleinNummern[$wasallesKl] ?? -1);
+$_geheim = $_nodeNr >= 0 ? ($Verweise[$_nodeNr]['Geheim'] ?? '') : '';
+if ($_geheim) {
+    $_dm_salt  = 'dm-pw-' . __DIR__;
+    $_dm_token = substr(hash('sha256', $_dm_salt . $_geheim), 0, 40);
+
+    ## Korrektes Paßwort: Umleitung mit Token im Fragment (kein Serverlog, kein Browserverlauf)
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dm_passwort'])) {
+        if ($_POST['dm_passwort'] === $_geheim) {
+            header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?') . '#dm=' . $_dm_token);
+            exit;
+        }
+        $_dm_pwFehler = true;
+    }
+
+    ## Token-Bestätigung per POST (von sessionStorage via JS)
+    $_dm_ok = ($_SERVER['REQUEST_METHOD'] === 'POST'
+              && isset($_POST['dm_token'])
+              && hash_equals($_dm_token, (string)$_POST['dm_token']));
+
+    if (!$_dm_ok) {
+        ## JS: liest Token aus URL-Fragment → sessionStorage → auto-POST
+        $_ssKey = 'dm_' . preg_replace('/[^a-z0-9]/i', '_', strtok($_SERVER['REQUEST_URI'] ?? '/', '?'));
+        $_js = '<script>(function(){'
+             . 'var k=' . json_encode($_ssKey) . ';'
+             . 'var h=location.hash.match(/[#&]dm=([a-f0-9]+)/);'
+             . 'if(h){sessionStorage.setItem(k,h[1]);history.replaceState(null,"",location.pathname+location.search);}'
+             . 'var t=sessionStorage.getItem(k);'
+             . 'if(t){var f=document.createElement("form");f.method="post";'
+             . 'var i=document.createElement("input");i.type="hidden";i.name="dm_token";i.value=t;'
+             . 'f.appendChild(i);document.body.appendChild(f);f.submit();}'
+             . '})();</script>';
+        $_fehlerText = !empty($_dm_pwFehler)
+            ? '<p style=\'color:red;margin-top:0.5em\'>Falsches Pa&szlig;wort.</p>' : '';
+        $was_Datei = $_js
+                   . '<p style=\'margin:1.5em 0 0.8em\'>Diese Seite ist mit einem Pa&szlig;wort gesch&uuml;tzt.</p>'
+                   . '<form method=\'post\' style=\'margin:0\'>'
+                   . '<label>Pa&szlig;wort:&nbsp;<input type=\'password\' name=\'dm_passwort\' autocomplete=\'off\' autofocus style=\'font-size:1em;padding:4px 8px\'></label>&nbsp;'
+                   . '<button type=\'submit\' style=\'padding:4px 14px;font-size:1em\'>&Ouml;ffnen</button>'
+                   . '</form>' . $_fehlerText;
+        $DM_EditorScript = '';
     }
 }
 

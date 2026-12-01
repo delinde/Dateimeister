@@ -67,7 +67,12 @@ foreach ($Zeilen as $Zeile)  {
   /**/ $vorigeZeile = $dieseZeile;
   //*    d r u c k e n */     print $vorigeZeile;
 
-	$Verweise[] = array("Tiefe"=>$Tiefe, "FamilieKg"=>$FamilieKg,/* "FamNr"=>$FamNr,*/ "Forumname"=>"$Forumname", "ForumnameKlein" => $ForumnameKlein, "ForumnameLang" => $ForumnameLang);
+    $Geheim = '';
+    if (preg_match('/\bgeheim:\s*(\S+)/u', $ForumnameLang, $_gm)) {
+        $Geheim        = $_gm[1];
+        $ForumnameLang = trim(preg_replace('/\s*geheim:\s*\S+/u', '', $ForumnameLang));
+    }
+	$Verweise[] = array("Tiefe"=>$Tiefe, "FamilieKg"=>$FamilieKg,/* "FamNr"=>$FamNr,*/ "Forumname"=>"$Forumname", "ForumnameKlein" => $ForumnameKlein, "ForumnameLang" => $ForumnameLang, "Geheim" => $Geheim);
 	$dieseZeile = sprintf("\n%-9s %-4s" /* %-6s*/. " %-4s %24s %-24s", $ForenKg,  $Tiefe, $Tiefe__.$FamilieKg, /*  $Tiefe__.$FamNr, */  $Forumname, $ForumnameLang); 
   $ForenKg++;
   }
